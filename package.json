@@ -11,6 +11,12 @@
     "import:students": "tsx scripts/import-student-csv.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-presigned-post": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "files-sdk": "^3.2.2",
     "lucide-react": "^1.69.0",
     "next": "16.4.6",
     "pg": "^8.23.1",

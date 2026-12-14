@@ -1,4 +1,5 @@
 import { getPool, isDatabaseConfigured } from "@/lib/db";
+import { issueLearnerPass } from "@/lib/skill-up-progress-token";
 import {
   SKILL_UP_RECEIPT,
   isAllowedReceiptType,
@@ -83,9 +84,11 @@ export async function POST(request: Request) {
 
     const existing = await pool.query<{
       id: string;
+      full_name: string;
+      track: string;
       has_receipt: boolean;
     }>(
-      `SELECT id, (receipt_data IS NOT NULL) AS has_receipt
+      `SELECT id, full_name, track, (receipt_data IS NOT NULL) AS has_receipt
        FROM skill_up_registrations
        WHERE id = $1 AND lower(email) = lower($2)`,
       [rawId, email],
@@ -129,8 +132,16 @@ export async function POST(request: Request) {
       [rawId, fileName, mimeType, data],
     );
 
+    const learnerToken = issueLearnerPass({
+      id: rawId,
+      email,
+      fullName: registration.full_name,
+      track: registration.track,
+      paidAt: new Date().toISOString(),
+    });
+
     return Response.json(
-      { ok: true, id: rawId, receiptUploaded: true },
+      { ok: true, id: rawId, receiptUploaded: true, learnerToken },
       { status: 201 },
     );
   } catch (error) {

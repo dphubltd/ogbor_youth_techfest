@@ -63,6 +63,12 @@ export default function SkillUpAdminPage() {
         <nav className="flex items-center gap-[18px] text-[11px] font-extrabold uppercase text-brand-ink/60">
           <Link className="transition-colors hover:text-brand-forest" href="/">Home</Link>
           <Link className="transition-colors hover:text-brand-forest" href="/admin">Admin</Link>
+          <Link
+            className="transition-colors hover:text-brand-forest"
+            href="/admin/skill-up/progress"
+          >
+            Learner progress
+          </Link>
           <Link className="transition-colors hover:text-brand-forest" href="/skill-up">Skill-Up</Link>
         </nav>
       </header>

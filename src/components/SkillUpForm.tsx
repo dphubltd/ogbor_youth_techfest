@@ -20,6 +20,7 @@ import {
   saveSkillUpPayLater,
   useSkillUpPayLater,
 } from "@/lib/skill-up-pay-later";
+import { clearLearnerSession, saveLearnerSession } from "@/lib/learner-session";
 
 const FIELD_CLASS =
   "w-full rounded-none border border-brand-ink/25 bg-brand-paper px-4 py-3.5 font-rounded text-sm leading-relaxed text-brand-ink outline-none placeholder:text-brand-ink/40 transition-all focus:border-brand-forest focus:ring-4 focus:ring-brand-forest/15";
@@ -199,6 +200,7 @@ export default function SkillUpForm() {
   );
   const [serverError, setServerError] = useState("");
   const [submittedTrack, setSubmittedTrack] = useState("");
+  const [learnerToken, setLearnerToken] = useState("");
   const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
   const receiptInputRef = useRef<HTMLInputElement>(null);
   const { ready: payLaterReady, pending: pendingPayLater } =
@@ -366,6 +368,7 @@ export default function SkillUpForm() {
         ok?: boolean;
         id?: string | null;
         track?: string;
+        learnerToken?: string | null;
         error?: string;
         errors?: ServerFieldErrors;
       };
@@ -403,9 +406,23 @@ export default function SkillUpForm() {
           email: validation.data.email,
           fullName: validation.data.fullName,
           savedAt: new Date().toISOString(),
+          track: result.track ?? validation.data.track,
         });
+        clearLearnerSession();
       } else {
         clearSkillUpPayLater();
+        if (result.learnerToken && result.id) {
+          saveLearnerSession({
+            token: result.learnerToken,
+            id: String(result.id),
+            email: validation.data.email,
+            fullName: validation.data.fullName,
+            track: result.track ?? validation.data.track,
+          });
+          setLearnerToken(result.learnerToken);
+        } else {
+          clearLearnerSession();
+        }
       }
 
       setSubmittedTrack(result.track ?? validation.data.track);
@@ -536,6 +553,11 @@ export default function SkillUpForm() {
             >
               Join Skill-Up WhatsApp group <span aria-hidden="true">↗</span>
             </a>
+            {isPayNow && learnerToken && (
+              <Link href="/skill-up/progress" className={OUTLINE_BUTTON}>
+                Open my progress dashboard <span aria-hidden="true">→</span>
+              </Link>
+            )}
             <Link href="/" className={OUTLINE_BUTTON}>
               Return Home
             </Link>

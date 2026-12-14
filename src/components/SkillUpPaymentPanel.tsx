@@ -13,6 +13,7 @@ import {
   clearSkillUpPayLater,
   useSkillUpPayLater,
 } from "@/lib/skill-up-pay-later";
+import { saveLearnerSession } from "@/lib/learner-session";
 
 const FIELD_CLASS =
   "w-full rounded-none border border-brand-ink/25 bg-brand-paper px-4 py-3.5 font-rounded text-sm leading-relaxed text-brand-ink outline-none placeholder:text-brand-ink/40 transition-all focus:border-brand-forest focus:ring-4 focus:ring-brand-forest/15";
@@ -79,6 +80,7 @@ export default function SkillUpPaymentPanel() {
   const [emailError, setEmailError] = useState("");
   const [serverError, setServerError] = useState("");
   const [paidFirstName, setPaidFirstName] = useState("");
+  const [paidToken, setPaidToken] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success">(
     "idle",
   );
@@ -163,6 +165,7 @@ export default function SkillUpPaymentPanel() {
       });
       const result = (await response.json()) as {
         ok?: boolean;
+        learnerToken?: string | null;
         error?: string;
         errors?: { receipt?: string; email?: string };
       };
@@ -178,6 +181,16 @@ export default function SkillUpPaymentPanel() {
       }
 
       setPaidFirstName(pendingFirstName);
+      if (result.learnerToken) {
+        saveLearnerSession({
+          token: result.learnerToken,
+          id: pending.id,
+          email: cleanEmail,
+          fullName: pending.fullName,
+          track: pending.track ?? "",
+        });
+        setPaidToken(result.learnerToken);
+      }
       clearSkillUpPayLater();
       setStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -244,6 +257,11 @@ export default function SkillUpPaymentPanel() {
           >
             Join Skill-Up WhatsApp group <span aria-hidden="true">↗</span>
           </a>
+          {paidToken && (
+            <Link href="/skill-up/progress" className={OUTLINE_BUTTON}>
+              Open my progress dashboard <span aria-hidden="true">→</span>
+            </Link>
+          )}
           <Link href="/" className={OUTLINE_BUTTON}>
             Return Home
           </Link>

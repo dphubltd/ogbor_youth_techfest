@@ -1,4 +1,5 @@
 import { getPool, isDatabaseConfigured } from "@/lib/db";
+import { issueLearnerPass } from "@/lib/skill-up-progress-token";
 import {
   SKILL_UP_RECEIPT,
   isAllowedReceiptType,
@@ -124,12 +125,25 @@ export async function POST(request: Request) {
       ],
     );
 
+    const registrationId = String(inserted.rows[0]?.id ?? "");
+    const finalTrack = inserted.rows[0]?.track ?? track;
+    const learnerToken = receipt
+      ? issueLearnerPass({
+          id: registrationId,
+          email,
+          fullName,
+          track: finalTrack,
+          paidAt: new Date().toISOString(),
+        })
+      : null;
+
     return Response.json(
       {
         ok: true,
-        id: inserted.rows[0]?.id ?? null,
-        track: inserted.rows[0]?.track ?? track,
+        id: registrationId || null,
+        track: finalTrack,
         receiptUploaded: Boolean(receipt),
+        learnerToken,
       },
       { status: 201 },
     );

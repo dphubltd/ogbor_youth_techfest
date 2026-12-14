@@ -19,6 +19,7 @@ export type SkillUpPayLater = {
   email: string;
   fullName: string;
   savedAt: string;
+  track?: string;
 };
 
 function isPayLater(value: unknown): value is SkillUpPayLater {

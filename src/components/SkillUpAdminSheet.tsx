@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SkillUpRegistration } from "@/lib/skill-up-registrations";
@@ -155,6 +156,12 @@ export default function SkillUpAdminSheet({
         >
           DOWNLOAD CSV <span aria-hidden="true">↓</span>
         </button>
+        <Link
+          href="/admin/skill-up/progress"
+          className="oytf-button oytf-button--outline"
+        >
+          VIEW LEARNER PROGRESS <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       <div className="oytf-admin-sheet oytf-admin-sheet--attendee">
