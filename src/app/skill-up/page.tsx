@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import SkillUpCtaLink from "@/components/SkillUpCtaLink";
 import Footer from "@/components/landing/Footer";
 
 export const metadata: Metadata = {
@@ -107,9 +108,21 @@ export default function SkillUpPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/skill-up/register" className="inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest">
+                <SkillUpCtaLink
+                  className="inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest"
+                  paidLabel={
+                    <>
+                      OPEN MY DASHBOARD <span aria-hidden="true">↗</span>
+                    </>
+                  }
+                  payLaterLabel={
+                    <>
+                      CONTINUE PAYMENT <span aria-hidden="true">↗</span>
+                    </>
+                  }
+                >
                   REGISTER AS A LEARNER <span aria-hidden="true">↗</span>
-                </Link>
+                </SkillUpCtaLink>
               </div>
             </div>
 
@@ -400,9 +413,21 @@ export default function SkillUpPage() {
                 <p className="mb-4 text-[12px] font-black uppercase tracking-[0.08em] text-brand-forest">
                   Participation fee: ₦20,000
                 </p>
-                <Link href="/skill-up/register" className="inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest">
+                <SkillUpCtaLink
+                  className="inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest"
+                  paidLabel={
+                    <>
+                      OPEN MY DASHBOARD <span aria-hidden="true">↗</span>
+                    </>
+                  }
+                  payLaterLabel={
+                    <>
+                      CONTINUE PAYMENT <span aria-hidden="true">↗</span>
+                    </>
+                  }
+                >
                   LEARNER REGISTRATION <span aria-hidden="true">↗</span>
-                </Link>
+                </SkillUpCtaLink>
               </div>
             </div>
           </div>

@@ -66,6 +66,25 @@ async function listKeys(prefix: string): Promise<string[]> {
   return keys;
 }
 
+async function listEntryKeys(
+  prefix: string,
+  entryPrefix: string,
+): Promise<string[]> {
+  const files = getFiles();
+  const keys: string[] = [];
+  let cursor: string | undefined;
+
+  do {
+    const page = await files.list({ prefix, cursor });
+    for (const item of page.items) {
+      if (item.key.startsWith(entryPrefix)) keys.push(item.key);
+    }
+    cursor = page.cursor;
+  } while (cursor);
+
+  return keys;
+}
+
 export async function saveProgressSubmission({
   claims,
   note,
@@ -145,4 +164,54 @@ export async function signProgressVideo(
   expiresIn = 3600,
 ): Promise<string> {
   return getFiles().url(key, { expiresIn });
+}
+
+/**
+ * Permanently removes a progress update: the note JSON and the uploaded video
+ * object. Returns false when there is nothing left to delete.
+ */
+export async function deleteProgressSubmission({
+  registrationId,
+  id,
+}: {
+  registrationId: string;
+  id: string;
+}): Promise<boolean> {
+  if (!/^\d+$/.test(registrationId) || !/^[a-zA-Z0-9-]{8,64}$/.test(id)) {
+    return false;
+  }
+
+  const files = getFiles();
+  const prefix = progressPrefixFor(registrationId);
+  const noteKey = `${prefix}${id}.json`;
+  const keys = new Set<string>();
+
+  try {
+    const stored = await files.download(noteKey);
+    const parsed: unknown = JSON.parse(await stored.text());
+    keys.add(noteKey);
+    if (isStoredEntry(parsed) && parsed.video.key.startsWith(prefix)) {
+      keys.add(parsed.video.key);
+    }
+  } catch {
+    // The note may already be gone; the prefix scan below still removes any
+    // video object that belongs to this update.
+  }
+
+  for (const key of await listEntryKeys(prefix, `${prefix}${id}.`)) {
+    keys.add(key);
+  }
+
+  if (keys.size === 0) return false;
+
+  const result = await files.delete([...keys]);
+  if (result.errors && result.errors.length > 0) {
+    console.error(
+      "Failed to delete Skill-Up progress objects:",
+      result.errors,
+    );
+    throw new Error("Some progress files could not be deleted.");
+  }
+
+  return result.results.length > 0;
 }

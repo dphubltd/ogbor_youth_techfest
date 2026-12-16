@@ -37,6 +37,9 @@ export default function SkillUpProgressDashboard() {
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState("");
+  const [deleteTargetId, setDeleteTargetId] = useState("");
+  const [deletingId, setDeletingId] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const loadEntries = useCallback(async () => {
@@ -192,6 +195,44 @@ export default function SkillUpProgressDashboard() {
     }
   };
 
+  const handleDelete = async (entry: ProgressEntry) => {
+    if (!session?.token) return;
+
+    setDeletingId(entry.id);
+    setDeleteError("");
+
+    try {
+      const response = await fetch("/api/skill-up/progress", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${session.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: entry.id }),
+      });
+      const result = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !result.ok) {
+        setDeleteError(
+          result.error ?? "We could not delete that progress update.",
+        );
+        return;
+      }
+
+      setEntries((previous) => previous.filter((item) => item.id !== entry.id));
+      setDeleteTargetId("");
+    } catch {
+      setDeleteError(
+        "We could not reach the server. Check your connection and try again.",
+      );
+    } finally {
+      setDeletingId("");
+    }
+  };
+
   if (!ready || loading) {
     return (
       <div className="mx-auto max-w-3xl border border-brand-ink bg-brand-paper p-8 shadow-[8px_8px_0_#00592D] sm:p-12">
@@ -201,7 +242,6 @@ export default function SkillUpProgressDashboard() {
       </div>
     );
   }
-
   if (!session) {
     return (
       <div className="mx-auto max-w-2xl border border-brand-ink bg-brand-paper p-8 shadow-[8px_8px_0_#00592D] sm:p-12">

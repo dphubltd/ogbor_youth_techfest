@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SkillUpCtaLink from "@/components/SkillUpCtaLink";
 import SectionKicker from "./SectionKicker";
 import { experienceItems } from "./content";
 
@@ -24,12 +24,21 @@ export default function Experience() {
           that stick with you.
         </p>
 
-        <Link
+        <SkillUpCtaLink
           className="mt-8 inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest"
-          href="/skill-up/register"
+          paidLabel={
+            <>
+              Open my dashboard <span aria-hidden="true">↗</span>
+            </>
+          }
+          payLaterLabel={
+            <>
+              Continue payment <span aria-hidden="true">↗</span>
+            </>
+          }
         >
           Save your spot <span aria-hidden="true">↗</span>
-        </Link>
+        </SkillUpCtaLink>
       </div>
 
       <div className="border-brand-ink/20 lg:border-l lg:pl-7">

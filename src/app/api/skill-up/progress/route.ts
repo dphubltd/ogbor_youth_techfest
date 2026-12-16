@@ -5,6 +5,7 @@ import {
   sanitizeProgressFileName,
 } from "@/lib/skill-up-progress";
 import {
+  deleteProgressSubmission,
   listProgressSubmissions,
   progressPrefixFor,
   saveProgressSubmission,
@@ -138,6 +139,50 @@ export async function POST(request: Request) {
     console.error("Failed to save Skill-Up progress submission:", error);
     return Response.json(
       { error: "We could not save your progress. Please try again." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  const claims = verifyLearnerPass(
+    readBearerToken(request.headers.get("authorization")),
+  );
+  if (!claims) return unauthorized();
+
+  let body: { id?: unknown };
+  try {
+    body = (await request.json()) as { id?: unknown };
+  } catch {
+    return Response.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  const id = typeof body?.id === "string" ? body.id.trim() : "";
+  if (!id) {
+    return Response.json(
+      { error: "Choose a progress update to delete." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const deleted = await deleteProgressSubmission({
+      registrationId: claims.id,
+      id,
+    });
+
+    if (!deleted) {
+      return Response.json(
+        { error: "That progress update no longer exists." },
+        { status: 404 },
+      );
+    }
+
+    return Response.json({ ok: true, deleted: id });
+  } catch (error) {
+    console.error("Failed to delete Skill-Up progress submission:", error);
+    return Response.json(
+      { error: "We could not delete that progress update. Please try again." },
       { status: 500 },
     );
   }

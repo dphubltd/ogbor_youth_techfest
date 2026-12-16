@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SkillUpCtaLink from "@/components/SkillUpCtaLink";
 import SectionKicker from "./SectionKicker";
 
 const tracks = [
@@ -74,9 +75,21 @@ export default function SkillUp() {
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/skill-up/register" className="inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest">
+            <SkillUpCtaLink
+              className="inline-flex items-center gap-3 bg-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-white transition-colors hover:bg-brand-forest"
+              paidLabel={
+                <>
+                  OPEN MY DASHBOARD <span aria-hidden="true">↗</span>
+                </>
+              }
+              payLaterLabel={
+                <>
+                  CONTINUE PAYMENT <span aria-hidden="true">↗</span>
+                </>
+              }
+            >
               REGISTER AS A LEARNER <span aria-hidden="true">↗</span>
-            </Link>
+            </SkillUpCtaLink>
             <Link href="/skill-up" className="inline-flex items-center gap-3 border border-brand-ink px-6 py-3 text-[10px] font-extrabold uppercase tracking-[0.03em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-white">
               LEARN MORE <span aria-hidden="true">→</span>
             </Link>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SkillUpCtaLink from "@/components/SkillUpCtaLink";
 import SectionKicker from "./SectionKicker";
 
 const REGISTRATION_LINKS = {
@@ -150,6 +151,22 @@ export default function GetInvolved() {
                 >
                   {card.cta} <span aria-hidden="true">↗</span>
                 </span>
+              ) : card.id === "skillup" ? (
+                <SkillUpCtaLink
+                  className={CARD_BUTTON}
+                  paidLabel={
+                    <>
+                      Open my dashboard <span aria-hidden="true">↗</span>
+                    </>
+                  }
+                  payLaterLabel={
+                    <>
+                      Continue payment <span aria-hidden="true">↗</span>
+                    </>
+                  }
+                >
+                  {card.cta} <span aria-hidden="true">↗</span>
+                </SkillUpCtaLink>
               ) : REGISTRATION_LINKS[card.id].startsWith("/") ? (
                 <Link
                   href={REGISTRATION_LINKS[card.id]}
@@ -193,9 +210,21 @@ export default function GetInvolved() {
             </Link>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href={REGISTRATION_LINKS.skillup} className={OUTLINE_LINK}>
+            <SkillUpCtaLink
+              className={OUTLINE_LINK}
+              paidLabel={
+                <>
+                  Learner dashboard <span aria-hidden="true">↗</span>
+                </>
+              }
+              payLaterLabel={
+                <>
+                  Continue payment <span aria-hidden="true">↗</span>
+                </>
+              }
+            >
               Skill-Up registration <span aria-hidden="true">↗</span>
-            </Link>
+            </SkillUpCtaLink>
             <Link href={REGISTRATION_LINKS.volunteer} className={OUTLINE_LINK}>
               Volunteer form <span aria-hidden="true">↗</span>
             </Link>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSkillUpCta } from "@/lib/skill-up-cta";
 
 const navLinks = [
   { href: "/#about", label: "About" },
@@ -14,6 +15,13 @@ const navLinks = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { state: skillUpState, href: skillUpHref } = useSkillUpCta();
+  const skillUpLabel =
+    skillUpState === "paid"
+      ? "Dashboard"
+      : skillUpState === "pay-later"
+        ? "Continue payment"
+        : "Register Now";
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -75,18 +83,18 @@ export default function Navbar() {
             </a>
           ))}
           <Link
-            href="/skill-up/register"
+            href={skillUpHref}
             onClick={() => setMenuOpen(false)}
             className="mt-1 inline-flex w-full items-center justify-center rounded-sm bg-white px-4 py-2.5 font-rounded font-bold tracking-tight text-black! lg:hidden"
           >
-            Register Now
+            {skillUpLabel}
           </Link>
         </nav>
         <Link
-          href="/skill-up/register"
+          href={skillUpHref}
           className="hidden rounded-sm cursor-pointer p-2 px-4 bg-white 2xl:px-5 2xl:py-2.5 font-rounded font-bold tracking-tight text-black! lg:block"
         >
-          Register Now
+          {skillUpLabel}
         </Link>
         <button
           type="button"
