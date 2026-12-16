@@ -9,6 +9,8 @@ import { useMemo, useSyncExternalStore } from "react";
 
 export const LEARNER_SESSION_KEY = "oytf.skill-up.learner";
 
+const LEARNER_SESSION_EVENT = "oytf:learner-session";
+
 const CHECKING_SNAPSHOT = "__oytf-learner-checking__";
 
 export type LearnerSession = {
@@ -58,7 +60,11 @@ function subscribe(callback: () => void): () => void {
     if (event.key === null || event.key === LEARNER_SESSION_KEY) callback();
   };
   window.addEventListener("storage", handleStorage);
-  return () => window.removeEventListener("storage", handleStorage);
+  window.addEventListener(LEARNER_SESSION_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(LEARNER_SESSION_EVENT, callback);
+  };
 }
 
 export function useLearnerSession(): {
@@ -84,6 +90,7 @@ export function saveLearnerSession(session: LearnerSession): void {
       LEARNER_SESSION_KEY,
       JSON.stringify(session),
     );
+    window.dispatchEvent(new Event(LEARNER_SESSION_EVENT));
   } catch {
     // Progress access is still available through the current page; the learner
     // just won't be remembered on the next visit.
@@ -94,6 +101,7 @@ export function clearLearnerSession(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(LEARNER_SESSION_KEY);
+    window.dispatchEvent(new Event(LEARNER_SESSION_EVENT));
   } catch {
     // Ignore storage failures.
   }

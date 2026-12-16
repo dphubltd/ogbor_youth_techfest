@@ -460,6 +460,17 @@ export default function SkillUpProgressDashboard() {
           </div>
         )}
 
+        {deleteError && (
+          <div
+            className="mt-6 border-l-4 border-red-700 bg-red-50 p-4"
+            role="alert"
+          >
+            <p className="font-rounded text-xs font-bold leading-relaxed text-red-700">
+              {deleteError}
+            </p>
+          </div>
+        )}
+
         {entries.length === 0 ? (
           <p className="mt-6 font-rounded text-sm leading-relaxed text-brand-muted">
             You have not submitted a progress update yet. Write a note and upload
@@ -502,6 +513,46 @@ export default function SkillUpProgressDashboard() {
                 <p className="mt-3 font-rounded text-[11px] text-brand-muted">
                   {entry.video.fileName} · {formatVideoBytes(entry.video.size)}
                 </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-ink/10 pt-4">
+                  <p className="m-0 font-rounded text-[11px] text-brand-muted">
+                    Deleting removes the note and video permanently.
+                  </p>
+                  {deleteTargetId === entry.id ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-rounded text-[11px] font-bold text-red-700">
+                        Delete this update?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(entry)}
+                        disabled={deletingId === entry.id}
+                        className="inline-flex items-center justify-center border border-red-700 bg-red-700 px-4 py-2 font-rounded text-[10px] font-extrabold uppercase tracking-[0.12em] text-white transition-colors hover:bg-red-800 disabled:cursor-wait disabled:opacity-60"
+                      >
+                        {deletingId === entry.id ? "Deleting…" : "Yes, delete"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTargetId("")}
+                        disabled={deletingId === entry.id}
+                        className="inline-flex items-center justify-center border border-brand-ink/25 px-4 py-2 font-rounded text-[10px] font-extrabold uppercase tracking-[0.12em] text-brand-ink/70 transition-colors hover:border-brand-ink hover:text-brand-ink disabled:opacity-60"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError("");
+                        setDeleteTargetId(entry.id);
+                      }}
+                      className="inline-flex items-center justify-center border border-red-700/40 px-4 py-2 font-rounded text-[10px] font-extrabold uppercase tracking-[0.12em] text-red-700 transition-colors hover:border-red-700 hover:bg-red-700 hover:text-white"
+                    >
+                      Delete update
+                    </button>
+                  )}
+                </div>
               </article>
             ))}
           </div>

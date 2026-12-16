@@ -12,6 +12,8 @@ import { useMemo, useSyncExternalStore } from "react";
 
 export const SKILL_UP_PAY_LATER_KEY = "oytf.skill-up.pay-later";
 
+const SKILL_UP_PAY_LATER_EVENT = "oytf:skill-up-pay-later";
+
 const CHECKING_SNAPSHOT = "__oytf-skill-up-checking__";
 
 export type SkillUpPayLater = {
@@ -66,7 +68,11 @@ function subscribeToPayLater(callback: () => void): () => void {
   };
 
   window.addEventListener("storage", handleStorage);
-  return () => window.removeEventListener("storage", handleStorage);
+  window.addEventListener(SKILL_UP_PAY_LATER_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(SKILL_UP_PAY_LATER_EVENT, callback);
+  };
 }
 
 export function useSkillUpPayLater(): {
@@ -95,6 +101,7 @@ export function saveSkillUpPayLater(pending: SkillUpPayLater): void {
       SKILL_UP_PAY_LATER_KEY,
       JSON.stringify(pending),
     );
+    window.dispatchEvent(new Event(SKILL_UP_PAY_LATER_EVENT));
   } catch {
     // Storage can be unavailable in private mode; the registration itself
     // still succeeds, the visitor just will not be redirected later.
@@ -106,6 +113,7 @@ export function clearSkillUpPayLater(): void {
 
   try {
     window.localStorage.removeItem(SKILL_UP_PAY_LATER_KEY);
+    window.dispatchEvent(new Event(SKILL_UP_PAY_LATER_EVENT));
   } catch {
     // Ignore storage failures.
   }

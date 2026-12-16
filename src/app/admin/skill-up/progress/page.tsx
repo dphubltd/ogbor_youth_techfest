@@ -8,6 +8,7 @@ import {
   isAdminAuthenticated,
   isAdminConfigured,
 } from "@/lib/admin-auth";
+import AdminProgressDeleteButton from "@/components/AdminProgressDeleteButton";
 import {
   listProgressSubmissions,
   signProgressVideo,
@@ -141,6 +142,12 @@ async function AdminProgressContent() {
                   {entry.video.fileName} · {formatVideoBytes(entry.video.size)} ·
                   Registration #{entry.registrationId}
                 </p>
+
+                <AdminProgressDeleteButton
+                  id={entry.id}
+                  registrationId={entry.registrationId}
+                  learnerName={entry.fullName}
+                />
               </article>
             ))}
           </div>
