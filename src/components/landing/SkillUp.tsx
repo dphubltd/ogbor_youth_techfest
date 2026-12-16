@@ -13,7 +13,7 @@ const tracks = [
 
 const dates = [
   { label: "Programme start", value: "January 2027" },
-  { label: "Programme ends", value: "February 2027" },
+  { label: "Programme ends", value: "March 2027" },
   { label: "Duration", value: "8 Saturdays" },
   { label: "Participation fee", value: "₦20,000" },
 ];

@@ -737,7 +737,7 @@ export default function SkillUpForm() {
                   <strong className="text-brand-forest">
                     Programme details:
                   </strong>{" "}
-                  Duration: 8 sessions · Period: January 2027 – February 2027 ·
+                  Duration: 8 sessions · Period: January 2027 – March 2027 ·
                   Participation fee: {SKILL_UP_PAYMENT.amount} · One course per
                   learner.
                 </p>

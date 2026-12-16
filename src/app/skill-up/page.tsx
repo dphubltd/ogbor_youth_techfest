@@ -53,12 +53,12 @@ const dates = [
     detail: "Programme commencement and first training Saturday.",
   },
   {
-    date: "January 2027 – February 2027",
+    date: "January 2027 – March 2027",
     title: "Training period",
     detail: "Eight Saturdays of practical training",
   },
   {
-    date: "February 2027",
+    date: "March 2027",
     title: "Programme closing",
     detail: "Programme closing, final assessment and project presentations.",
   },
@@ -133,7 +133,7 @@ export default function SkillUpPage() {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {[
                   { label: "Programme start", value: "January 2027" },
-                  { label: "Programme ends", value: "February 2027" },
+                  { label: "Programme ends", value: "March 2027" },
                   { label: "Duration", value: "8 Saturdays" },
                   { label: "Participation fee", value: "₦20,000" },
                 ].map((item) => (
