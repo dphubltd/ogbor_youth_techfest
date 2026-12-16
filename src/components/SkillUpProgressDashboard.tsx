@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLearnerSession } from "@/lib/learner-session";
+import { SKILL_UP_WHATSAPP_URL } from "@/lib/skill-up";
 import {
   SKILL_UP_PROGRESS_VIDEO,
   formatVideoBytes,
@@ -254,6 +255,21 @@ export default function SkillUpProgressDashboard() {
               Updates submitted
             </span>
           </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 border border-brand-forest/20 bg-brand-forest/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="m-0 font-rounded text-xs leading-relaxed text-brand-ink/80">
+            Join the official Skill-Up WhatsApp group for training updates and
+            payment confirmation.
+          </p>
+          <a
+            href={SKILL_UP_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center justify-center gap-2 border border-brand-forest px-4 py-2.5 font-rounded text-[10px] font-extrabold uppercase tracking-[0.12em] !text-brand-forest !no-underline transition-colors hover:bg-brand-forest hover:!text-brand-paper"
+          >
+            Join WhatsApp group <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <form className="mt-7 space-y-7" onSubmit={handleSubmit} noValidate>

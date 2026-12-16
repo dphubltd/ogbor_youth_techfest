@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   SKILL_UP_PAYMENT,
   SKILL_UP_RECEIPT,
@@ -92,6 +92,16 @@ export default function SkillUpPaymentPanel() {
     (pending?.fullName ?? "").trim().split(/\s+/)[0] || "there";
 
   const firstName = paidFirstName || "there";
+
+  useEffect(() => {
+    if (status !== "success" || !paidToken) return;
+
+    const timer = window.setTimeout(() => {
+      router.replace("/skill-up/progress");
+    }, 4000);
+
+    return () => window.clearTimeout(timer);
+  }, [status, paidToken, router]);
 
   const handleReceiptChange = (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -240,32 +250,42 @@ export default function SkillUpPaymentPanel() {
 
         <div className="mt-8 border-2 border-brand-forest bg-brand-forest/5 p-6">
           <span className="block font-rounded text-xs font-extrabold uppercase tracking-[0.14em] text-brand-forest">
-            One more step
+            {paidToken ? "Your dashboard is ready" : "One more step"}
           </span>
           <p className="mt-2 font-rounded text-sm leading-relaxed text-brand-ink/80">
-            Join our official Skill-Up WhatsApp group so we can confirm your
-            place and share training updates.
+            {paidToken
+              ? "Your progress dashboard is opening automatically. Join our official Skill-Up WhatsApp group for training updates and payment confirmation."
+              : "Join our official Skill-Up WhatsApp group so we can confirm your place and share training updates."}
           </p>
         </div>
 
         <div className="mt-6 flex flex-col gap-3.5 sm:flex-row">
+          {paidToken && (
+            <Link href="/skill-up/progress" className={PRIMARY_BUTTON}>
+              Open my progress dashboard <span aria-hidden="true">→</span>
+            </Link>
+          )}
           <a
             href={SKILL_UP_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={PRIMARY_BUTTON}
+            className={OUTLINE_BUTTON}
           >
             Join Skill-Up WhatsApp group <span aria-hidden="true">↗</span>
           </a>
-          {paidToken && (
-            <Link href="/skill-up/progress" className={OUTLINE_BUTTON}>
-              Open my progress dashboard <span aria-hidden="true">→</span>
-            </Link>
-          )}
           <Link href="/" className={OUTLINE_BUTTON}>
             Return Home
           </Link>
         </div>
+
+        {paidToken && (
+          <p
+            className="mt-3 font-rounded text-xs font-bold uppercase tracking-[0.12em] text-brand-forest"
+            role="status"
+          >
+            Taking you to your dashboard…
+          </p>
+        )}
 
         <button
           type="button"

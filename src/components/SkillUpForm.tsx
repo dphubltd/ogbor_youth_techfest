@@ -201,7 +201,6 @@ export default function SkillUpForm() {
   const [serverError, setServerError] = useState("");
   const [submittedTrack, setSubmittedTrack] = useState("");
   const [learnerToken, setLearnerToken] = useState("");
-  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
   const receiptInputRef = useRef<HTMLInputElement>(null);
   const { ready: payLaterReady, pending: pendingPayLater } =
     useSkillUpPayLater();
@@ -216,6 +215,16 @@ export default function SkillUpForm() {
   const isPayNow = paymentChoice === "pay_now";
   const stepLabels = paymentChoice ? STEP_LABELS[paymentChoice] : [];
   const lastStep = Math.max(stepLabels.length - 1, 0);
+
+  useEffect(() => {
+    if (status !== "success" || !isPayNow || !learnerToken) return;
+
+    const timer = window.setTimeout(() => {
+      router.replace("/skill-up/progress");
+    }, 4000);
+
+    return () => window.clearTimeout(timer);
+  }, [status, isPayNow, learnerToken, router]);
 
   const setField = (name: FieldName, value: string) => {
     setValues((previous) => ({ ...previous, [name]: value }));
@@ -427,7 +436,6 @@ export default function SkillUpForm() {
 
       setSubmittedTrack(result.track ?? validation.data.track);
       setStatus("success");
-      setShowWhatsAppModal(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setServerError(
@@ -475,7 +483,7 @@ export default function SkillUpForm() {
             ) : null}
             .{" "}
             {isPayNow
-              ? "Your payment receipt has been received. Join our WhatsApp group so we can confirm your place and share training updates."
+              ? "Your payment receipt has been received. We will review your payment and confirm your place."
               : "You chose to register now and pay later. Join our WhatsApp group for updates and payment confirmation when you are ready."}
           </p>
 
@@ -540,85 +548,43 @@ export default function SkillUpForm() {
           )}
 
           <p className="mt-6 font-rounded text-sm leading-relaxed text-brand-muted">
-            Join our official Skill-Up WhatsApp group so we can confirm your place
-            and share training updates.
+            {isPayNow && learnerToken
+              ? "Your progress dashboard is opening automatically. Use the button below if it does not open."
+              : "Join our official Skill-Up WhatsApp group so we can confirm your place and share training updates."}
           </p>
 
           <div className="mt-6 flex flex-col gap-3.5 sm:flex-row">
+            {isPayNow && learnerToken ? (
+              <Link href="/skill-up/progress" className={PRIMARY_BUTTON}>
+                Open my progress dashboard <span aria-hidden="true">→</span>
+              </Link>
+            ) : (
+              <Link href="/skill-up/payment" className={PRIMARY_BUTTON}>
+                Upload payment receipt <span aria-hidden="true">→</span>
+              </Link>
+            )}
             <a
               href={SKILL_UP_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={PRIMARY_BUTTON}
+              className={OUTLINE_BUTTON}
             >
               Join Skill-Up WhatsApp group <span aria-hidden="true">↗</span>
             </a>
-            {isPayNow && learnerToken && (
-              <Link href="/skill-up/progress" className={OUTLINE_BUTTON}>
-                Open my progress dashboard <span aria-hidden="true">→</span>
-              </Link>
-            )}
             <Link href="/" className={OUTLINE_BUTTON}>
               Return Home
             </Link>
-            {!isPayNow && (
-              <Link href="/skill-up/payment" className={OUTLINE_BUTTON}>
-                Upload payment receipt
-              </Link>
-            )}
           </div>
-        </div>
 
-        {showWhatsAppModal && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-brand-ink/60 p-5"
-            role="presentation"
-          >
-            <div
-              className="relative w-full max-w-md border border-brand-ink bg-brand-paper p-8 shadow-[8px_8px_0_#00592D]"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="skill-up-whatsapp-title"
-              aria-describedby="skill-up-whatsapp-description"
+          {isPayNow && learnerToken && (
+            <p
+              className="mt-3 font-rounded text-xs font-bold uppercase tracking-[0.12em] text-brand-forest"
+              role="status"
             >
-              <span className="inline-block bg-brand-forest/10 px-2.5 py-1 font-display text-[10px] font-black uppercase tracking-[0.2em] text-brand-forest">
-                One more step
-              </span>
-              <h2
-                id="skill-up-whatsapp-title"
-                className="mt-4 font-display text-2xl font-black uppercase leading-tight tracking-tight text-brand-ink sm:text-3xl"
-              >
-                Join the Skill-Up{" "}
-                <span className="text-brand-forest">WhatsApp group.</span>
-              </h2>
-              <p
-                id="skill-up-whatsapp-description"
-                className="mt-3 font-rounded text-sm leading-relaxed text-brand-muted"
-              >
-                {isPayNow
-                  ? "Your registration and receipt are in. Join our official WhatsApp group for updates and confirmation."
-                  : "Your registration is in. Join our official WhatsApp group for updates and to submit your proof of payment when you are ready."}
-              </p>
-
-              <a
-                href={SKILL_UP_WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${PRIMARY_BUTTON} mt-6 w-full`}
-                onClick={() => setShowWhatsAppModal(false)}
-              >
-                Join WhatsApp group <span aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                className="mt-3 w-full py-3 font-rounded text-xs font-extrabold uppercase tracking-[0.14em] text-brand-ink/60 transition-colors hover:text-brand-forest"
-                onClick={() => setShowWhatsAppModal(false)}
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        )}
+              Taking you to your dashboard…
+            </p>
+          )}
+        </div>
       </>
     );
   }
